@@ -5,6 +5,7 @@
  *          以及城市表、线路表的显示。
  ************************************************************/
 #include "net.h"
+#include <ctype.h>
 
 Graph G;            /* 系统中唯一的一张图，是整个程序的数据核心 */
 int  g_changed = 0; /* 数据被修改后置 1，保存或读取后清 0 */
@@ -60,7 +61,7 @@ int FindCity(const char *key)
     return -1;
 }
 
-/* 检查城市名称：不能为空、不能过长、不能含空格、不能是纯数字、不能重复。
+/* 检查城市名称：不能为空、不能过长、不能含空白字符、不能是纯数字、不能重复。
    合法返回 OK，否则返回相应的错误代码。 */
 int CheckName(const char *name)
 {
@@ -68,7 +69,7 @@ int CheckName(const char *name)
     if (len == 0) return ERR_EMPTY;
     if (len >= MAXNAME) return ERR_LONG;
     for (i = 0; i < len; i++)
-        if (name[i] == ' ') return ERR_SPACE;
+        if (isspace((unsigned char)name[i])) return ERR_SPACE;
     if (IsNumber(name)) return ERR_NUM;
     for (i = 0; i < G.cityNum; i++)
         if (strcmp(G.city[i].name, name) == 0) return ERR_DUP;

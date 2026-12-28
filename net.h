@@ -36,7 +36,7 @@
 #define OK           0   /* 操作成功 */
 #define ERR_EMPTY    1   /* 名称为空 */
 #define ERR_LONG     2   /* 名称过长 */
-#define ERR_SPACE    3   /* 名称中含有空格 */
+#define ERR_SPACE    3   /* 名称中含有空白字符 */
 #define ERR_NUM      4   /* 城市名称是纯数字（会和编号混淆） */
 #define ERR_DUP      5   /* 该城市已存在 */
 #define ERR_FULL     6   /* 城市数或线路数已达上限 */
@@ -48,6 +48,7 @@
 #define ERR_FORMAT   12  /* 文件内容格式错误 */
 #define ERR_PWD      13  /* 密码不合法 */
 #define ERR_NODATA   14  /* 当前没有数据 */
+#define ERR_WRITE    15  /* 文件写入失败 */
 
 /* ---------------- 数据结构定义 ---------------- */
 
@@ -132,6 +133,7 @@ int   ShortestPath(int s, int t, int path[], int *cost);  /* Dijkstra 算法求�
 int   SaveToFile(const char *fname);       /* 把图保存到文件 */
 int   LoadFromFile(const char *fname);     /* 从文件读取图，失败时不影响当前数据 */
 int   BackupFile(void);                    /* 备份数据 */
+int   CommitTempFile(const char *tmpName, const char *targetName);  /* 用临时文件原子替换 */
 void  CreateSample(void);                  /* 建立示例数据 */
 int   CheckPassword(const char *pwd);      /* 校验管理员密码 */
 int   ChangePassword(const char *pwd);     /* 修改管理员密码 */

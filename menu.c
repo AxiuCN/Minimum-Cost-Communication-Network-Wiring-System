@@ -76,9 +76,14 @@ int ReadLine(const char *prompt, char *buf, int size)
         exit(0);
     }
     len = (int)strlen(buf);
-    tooLong = (len == size - 1 && buf[len - 1] != '\n');
-    if (tooLong)                   /* 缓冲区装满了还没有换行符，说明输入过长 */
-        while ((ch = getchar()) != EOF && ch != '\n') {}   /* 丢弃这一行剩余的部分 */
+    tooLong = 0;
+    if (len == size - 1 && buf[len - 1] != '\n') {
+        ch = getchar();
+        if (ch != '\n' && ch != EOF) {  /* 刚好填满且下一字符是换行/EOF 时不算过长 */
+            tooLong = 1;
+            while ((ch = getchar()) != EOF && ch != '\n') {}   /* 丢弃剩余部分 */
+        }
+    }
     Trim(buf);
     return !tooLong;
 }
@@ -165,7 +170,7 @@ void ShowError(int code)
     case ERR_LONG:
         printf("  城市名称过长！最多 %d 个字节（%d 个汉字）。\n", MAXNAME - 1, (MAXNAME - 1) / 2);
         break;
-    case ERR_SPACE:  printf("  城市名称中不能含有空格！\n"); break;
+    case ERR_SPACE:  printf("  城市名称中不能含有空白字符！\n"); break;
     case ERR_NUM:    printf("  城市名称不能是纯数字，否则会和城市编号混淆！\n"); break;
     case ERR_DUP:    printf("  该城市已经存在，不能重复添加！\n"); break;
     case ERR_FULL:   printf("  城市数或线路数已达上限，不能再添加！\n"); break;
@@ -177,6 +182,7 @@ void ShowError(int code)
     case ERR_FORMAT: printf("  文件内容格式错误！\n"); break;
     case ERR_PWD:    printf("  密码不合法！必须是 6~12 位的字母或数字。\n"); break;
     case ERR_NODATA: printf("  当前没有数据！\n"); break;
+    case ERR_WRITE:  printf("  文件写入失败！请检查磁盘空间或目录权限。\n"); break;
     default:         printf("  操作失败！\n");
     }
 }
@@ -376,7 +382,7 @@ static void MstMenu(void)
 {
     Line tree[MAXV], tree2[MAXV];
     char buf[64];
-    int choice, start, n, m, i, j, same;
+    int choice, start, n, m, i, j, same, r;
     for (;;) {
         SubTitle("最小生成树（布线方案）");
         printf("  1. Prim 算法求最小生成树\n");
@@ -385,18 +391,22 @@ static void MstMenu(void)
         printf("  0. 返回主菜单\n");
         choice = ReadInt("  请选择(0-3)：", 0, 3);
         if (choice == 0) return;
-        if (G.cityNum < 2) { printf("  城市数不足 2 个，无法求解，请先添加城市。\n"); Pause(); continue; }
+        if (G.cityNum == 0) { printf("  还没有城市，无法求解，请先添加城市。\n"); Pause(); continue; }
         if (choice == 1) {
             ReadLine("  请输入起始城市（直接回车默认为 1 号城市）：", buf, sizeof(buf));
             start = (buf[0] == '\0') ? 0 : FindCity(buf);
             if (start < 0) { printf("  没有找到该城市！\n"); Pause(); continue; }
             n = Prim(tree, start);
             ShowTree("Prim 算法", tree, n);
-            if (SaveResult("Prim 算法", tree, n) == OK) printf("  布线方案已写入文件 %s。\n", RESULT_FILE);
+            r = SaveResult("Prim 算法", tree, n);
+            if (r == OK) printf("  布线方案已写入文件 %s。\n", RESULT_FILE);
+            else ShowError(r);
         } else if (choice == 2) {
             n = Kruskal(tree);
             ShowTree("Kruskal 算法", tree, n);
-            if (SaveResult("Kruskal 算法", tree, n) == OK) printf("  布线方案已写入文件 %s。\n", RESULT_FILE);
+            r = SaveResult("Kruskal 算法", tree, n);
+            if (r == OK) printf("  布线方案已写入文件 %s。\n", RESULT_FILE);
+            else ShowError(r);
         } else {
             n = Prim(tree, 0);
             m = Kruskal(tree2);
@@ -553,7 +563,7 @@ void MainMenu(void)
         PrintPad("    3. 线路管理（添加、删除、修改造价）", 38); printf("  [管理员]\n");
         printf("    4. 连通性与路径查询\n");
         printf("    5. 最小生成树（布线方案）\n");
-        printf("    6. 数据文件管理（保存、读取、备份）\n");
+        PrintPad("    6. 数据文件管理（保存、读取、备份）", 38); printf("  [管理员]\n");
         PrintPad("    7. 修改管理员密码", 38);                  printf("  [管理员]\n");
         printf("    0. 退出系统\n");
         printf("  --------------------------------------------------------\n");
@@ -564,7 +574,7 @@ void MainMenu(void)
         case 3: if (NeedAdmin()) LineMenu(); break;
         case 4: PathQuery(); break;
         case 5: MstMenu(); break;
-        case 6: FileMenu(); break;
+        case 6: if (NeedAdmin()) FileMenu(); break;
         case 7: if (NeedAdmin()) ChangePwd(); break;
         default: if (ExitSystem()) return;
         }

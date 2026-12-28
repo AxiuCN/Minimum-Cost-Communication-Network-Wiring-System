@@ -159,25 +159,39 @@ void ShowTree(const char *algo, const Line tree[], int n)
                "        内的最小生成森林，不能把全部城市连通。\n", G.cityNum, G.cityNum - n);
 }
 
-/* 把布线方案写入结果文件 RESULT_FILE，成功返回 OK */
+/* 把布线方案写入结果文件 RESULT_FILE。先写 RESULT_FILE.tmp，检查写入、
+   刷新、关闭后再替换正式文件。成功返回 OK，写入失败返回 ERR_WRITE。 */
 int SaveResult(const char *algo, const Line tree[], int n)
 {
+    char tmp[64];
     FILE *fp;
-    int i;
-    fp = fopen(RESULT_FILE, "w");
+    int i, ok = 1;
+
+    strcpy(tmp, RESULT_FILE);
+    strcat(tmp, ".tmp");
+    fp = fopen(tmp, "w");
     if (fp == NULL) return ERR_NOFILE;
-    fprintf(fp, "# 布线结果文件（由通信网络最小造价布线系统生成）\n");
-    fprintf(fp, "算法：%s\n", algo);
-    fprintf(fp, "城市数：%d  线路数：%d\n", G.cityNum, G.lineNum);
-    fprintf(fp, "A %d\n", n);                             /* A 行：选中的线路数 */
-    for (i = 0; i < n; i++)
-        fprintf(fp, "%s %s %d\n", G.city[tree[i].city1].name,
-                G.city[tree[i].city2].name, tree[i].cost);
-    fprintf(fp, "总造价：%d 万元\n", SumCost(tree, n));
-    if (G.cityNum > 0 && n == G.cityNum - 1)
-        fprintf(fp, "结论：最小生成树，所有城市连通。\n");
-    else
-        fprintf(fp, "结论：图不连通，只是最小生成森林。\n");
-    fclose(fp);
-    return OK;
+    if (fprintf(fp, "# 布线结果文件（由通信网络最小造价布线系统生成）\n") < 0) ok = 0;
+    if (ok && fprintf(fp, "算法：%s\n", algo) < 0) ok = 0;
+    if (ok && fprintf(fp, "城市数：%d  线路数：%d\n",
+                      G.cityNum, G.lineNum) < 0) ok = 0;
+    if (ok && fprintf(fp, "A %d\n", n) < 0) ok = 0;       /* A 行：选中的线路数 */
+    for (i = 0; ok && i < n; i++)
+        if (fprintf(fp, "%s %s %d\n", G.city[tree[i].city1].name,
+                    G.city[tree[i].city2].name, tree[i].cost) < 0) ok = 0;
+    if (ok && fprintf(fp, "总造价：%d 万元\n", SumCost(tree, n)) < 0) ok = 0;
+    if (ok) {
+        if (G.cityNum > 0 && n == G.cityNum - 1) {
+            if (fprintf(fp, "结论：最小生成树，所有城市连通。\n") < 0) ok = 0;
+        } else {
+            if (fprintf(fp, "结论：图不连通，只是最小生成森林。\n") < 0) ok = 0;
+        }
+    }
+    if (fflush(fp) != 0) ok = 0;
+    if (fclose(fp) != 0) ok = 0;
+    if (!ok) {
+        remove(tmp);
+        return ERR_WRITE;
+    }
+    return CommitTempFile(tmp, RESULT_FILE);
 }
