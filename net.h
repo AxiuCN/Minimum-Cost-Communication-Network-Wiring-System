@@ -49,6 +49,7 @@
 #define ERR_PWD      13  /* 密码不合法 */
 #define ERR_NODATA   14  /* 当前没有数据 */
 #define ERR_WRITE    15  /* 文件写入失败 */
+#define ERR_OPEN     16  /* 文件存在但无法打开 */
 
 /* ---------------- 数据结构定义 ---------------- */
 

@@ -128,9 +128,9 @@ static int ReadCount(FILE *fp, const char *tag, int *value)
     return ToNumber(tok[1], value);
 }
 
-/* 从文件 fname 读取图数据。成功返回 OK；
-   文件不存在返回 ERR_NOFILE；内容格式错误返回 ERR_FORMAT，
-   这时内存中的数据保持为读取前的状态，不会被破坏。 */
+/* 从文件 fname 读取图数据。成功返回 OK；文件不存在返回 ERR_NOFILE；
+   存在但无法打开返回 ERR_OPEN；内容格式错误、超长行或读取错误返回 ERR_FORMAT。
+   失败时内存中的数据保持为读取前的状态，不会被破坏。 */
 int LoadFromFile(const char *fname)
 {
     FILE *fp;
@@ -139,8 +139,10 @@ int LoadFromFile(const char *fname)
     char *tok[4];
     int i, n, m, no, c1, c2, cost, changed, nt, r = ERR_FORMAT;
 
+    errno = 0;
     fp = fopen(fname, "r");
-    if (fp == NULL) return ERR_NOFILE;
+    if (fp == NULL)
+        return (errno == ENOENT) ? ERR_NOFILE : ERR_OPEN;
 
     backup = G;
     changed = g_changed;

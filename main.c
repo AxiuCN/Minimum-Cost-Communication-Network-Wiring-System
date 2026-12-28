@@ -23,8 +23,11 @@ int main(void)
     else if (r == ERR_NOFILE) {
         CreateSample();
         printf("\n  没有找到数据文件 %s，已装入示例数据（福建省 9 个城市、13 条线路）。\n", DATA_FILE);
+    } else if (r == ERR_OPEN) {
+        printf("\n  数据文件 %s 存在，但无法打开或读取，请检查文件权限。\n", DATA_FILE);
+        printf("  未装入示例数据，当前图为空。\n");
     } else {
-        printf("\n  数据文件 %s 存在，但内容格式错误或无法读取。\n", DATA_FILE);
+        printf("\n  数据文件 %s 存在，但内容格式错误。\n", DATA_FILE);
         printf("  未装入示例数据，当前图为空。请检查并修复该文件后重新运行。\n");
     }
     Pause();

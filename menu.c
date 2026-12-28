@@ -183,6 +183,7 @@ void ShowError(int code)
     case ERR_PWD:    printf("  密码不合法！必须是 6~12 位的字母或数字。\n"); break;
     case ERR_NODATA: printf("  当前没有数据！\n"); break;
     case ERR_WRITE:  printf("  文件写入失败！请检查磁盘空间或目录权限。\n"); break;
+    case ERR_OPEN:   printf("  文件已存在，但无法打开或读取！请检查文件权限。\n"); break;
     default:         printf("  操作失败！\n");
     }
 }
@@ -461,7 +462,8 @@ static void FileMenu(void)
             r = LoadFromFile(fname);
             if (r == OK) printf("  读取成功！共读入 %d 个城市、%d 条线路。\n", G.cityNum, G.lineNum);
             else if (r == ERR_NOFILE) printf("  文件 %s 不存在或无法打开！\n", fname);
-            else printf("  文件 %s 的格式有错误，数据已恢复为读取前的状态。\n", fname);
+            else if (r == ERR_FORMAT) printf("  文件 %s 的格式有错误，数据已恢复为读取前的状态。\n", fname);
+            else ShowError(r);
         } else if (choice == 3) {
             r = BackupFile();
             if (r == OK) printf("  备份成功！当前数据已写入文件 %s。\n", BACKUP_FILE);
@@ -474,7 +476,8 @@ static void FileMenu(void)
                 printf("  恢复成功！已从文件 %s 读入 %d 个城市、%d 条线路。\n",
                        BACKUP_FILE, G.cityNum, G.lineNum);
             else if (r == ERR_NOFILE) printf("  备份文件 %s 不存在，请先备份！\n", BACKUP_FILE);
-            else printf("  备份文件 %s 的格式有错误，数据已恢复为恢复前的状态。\n", BACKUP_FILE);
+            else if (r == ERR_FORMAT) printf("  备份文件 %s 的格式有错误，数据已恢复为恢复前的状态。\n", BACKUP_FILE);
+            else ShowError(r);
         }
         Pause();
     }
