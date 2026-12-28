@@ -72,7 +72,7 @@ int ReadLine(const char *prompt, char *buf, int size)
     fflush(stdout);                /* 提示信息后面没有换行符，立即送到屏幕上 */
     buf[0] = '\0';
     if (fgets(buf, size, stdin) == NULL) {
-        printf("\n\n  输入已结束，程序退出。\n");
+        printf("\n\n    输入已结束，程序退出。\n");
         exit(0);
     }
     len = (int)strlen(buf);
@@ -94,8 +94,8 @@ void ReadString(const char *prompt, char *buf, int size)
     int ok;
     do {
         ok = ReadLine(prompt, buf, size);
-        if (!ok) printf("  输入的内容过长（最多 %d 个字节），请重新输入！\n", size - 1);
-        else if (buf[0] == '\0') printf("  输入不能为空，请重新输入！\n");
+        if (!ok) printf("    输入的内容过长（最多 %d 个字节），请重新输入！\n", size - 1);
+        else if (buf[0] == '\0') printf("    输入不能为空，请重新输入！\n");
     } while (!ok || buf[0] == '\0');
 }
 
@@ -108,7 +108,7 @@ int ReadInt(const char *prompt, int min, int max)
     for (;;) {
         ok = ReadLine(prompt, buf, sizeof(buf)) && ToNumber(buf, &v);
         if (ok && v >= min && v <= max) return v;
-        printf("  输入有误，请输入 %d~%d 之间的整数！\n", min, max);
+        printf("    输入有误，请输入 %d~%d 之间的整数！\n", min, max);
     }
 }
 
@@ -166,25 +166,25 @@ void Pause(void)
 void ShowError(int code)
 {
     switch (code) {
-    case ERR_EMPTY:  printf("  城市名称不能为空！\n"); break;
+    case ERR_EMPTY:  printf("    城市名称不能为空！\n"); break;
     case ERR_LONG:
-        printf("  城市名称过长！最多 %d 个字节（%d 个汉字）。\n", MAXNAME - 1, (MAXNAME - 1) / 2);
+        printf("    城市名称过长！最多 %d 个字节（%d 个汉字）。\n", MAXNAME - 1, (MAXNAME - 1) / 2);
         break;
-    case ERR_SPACE:  printf("  城市名称中不能含有空白字符！\n"); break;
-    case ERR_NUM:    printf("  城市名称不能是纯数字，否则会和城市编号混淆！\n"); break;
-    case ERR_DUP:    printf("  该城市已经存在，不能重复添加！\n"); break;
-    case ERR_FULL:   printf("  城市数或线路数已达上限，不能再添加！\n"); break;
-    case ERR_COST:   printf("  造价不合法！必须是 1~%d 之间的整数（万元）。\n", MAXCOST); break;
-    case ERR_SAME:   printf("  一条线路的两个城市不能相同！\n"); break;
-    case ERR_EXIST:  printf("  这两个城市之间已经有线路了！要调整造价请使用“修改线路造价”。\n"); break;
-    case ERR_NOLINE: printf("  这两个城市之间没有线路！\n"); break;
-    case ERR_NOFILE: printf("  文件不存在！\n"); break;
-    case ERR_FORMAT: printf("  文件内容格式错误！\n"); break;
-    case ERR_PWD:    printf("  密码不合法！必须是 6~12 位的字母或数字。\n"); break;
-    case ERR_NODATA: printf("  当前没有数据！\n"); break;
-    case ERR_WRITE:  printf("  文件写入失败！请检查磁盘空间或目录权限。\n"); break;
-    case ERR_OPEN:   printf("  文件已存在，但无法打开或读取！请检查文件权限。\n"); break;
-    default:         printf("  操作失败！\n");
+    case ERR_SPACE:  printf("    城市名称中不能含有空白字符！\n"); break;
+    case ERR_NUM:    printf("    城市名称不能是纯数字，否则会和城市编号混淆！\n"); break;
+    case ERR_DUP:    printf("    该城市已经存在，不能重复添加！\n"); break;
+    case ERR_FULL:   printf("    城市数或线路数已达上限，不能再添加！\n"); break;
+    case ERR_COST:   printf("    造价不合法！必须是 1~%d 之间的整数（万元）。\n", MAXCOST); break;
+    case ERR_SAME:   printf("    一条线路的两个城市不能相同！\n"); break;
+    case ERR_EXIST:  printf("    这两个城市之间已经有线路了！要调整造价请使用“修改线路造价”。\n"); break;
+    case ERR_NOLINE: printf("    这两个城市之间没有线路！\n"); break;
+    case ERR_NOFILE: printf("    文件不存在！\n"); break;
+    case ERR_FORMAT: printf("    文件内容格式错误！\n"); break;
+    case ERR_PWD:    printf("    密码不合法！必须是 6~12 位的字母或数字。\n"); break;
+    case ERR_NODATA: printf("    当前没有数据！\n"); break;
+    case ERR_WRITE:  printf("    文件写入失败！请检查磁盘空间或目录权限。\n"); break;
+    case ERR_OPEN:   printf("    文件已存在，但无法打开或读取！请检查文件权限。\n"); break;
+    default:         printf("    操作失败！\n");
     }
 }
 
@@ -262,7 +262,7 @@ static void SubTitle(const char *title)
 static int NeedAdmin(void)
 {
     if (g_admin) return 1;
-    printf("\n  权限不足！该功能只有管理员才能使用。\n");
+    printf("\n    权限不足！该功能只有管理员才能使用。\n");
     Pause();
     return 0;
 }
@@ -315,12 +315,12 @@ static void BrowseMenu(void)
             PrintUiTitle(title);
             ShowLines(a, G.lineNum);
         } else {
-            idx = ReadCity("  请输入要查找的城市（编号或名称）：");
-            if (idx < 0) printf("  没有找到该城市！\n");
+            idx = ReadCity("    请输入要查找的城市（编号或名称）：");
+            if (idx < 0) printf("    没有找到该城市！\n");
             else {
-                printf("  编号：%d      名称：%s      线路数：%d\n",
+                printf("    编号：%d      名称：%s      线路数：%d\n",
                        G.city[idx].no, G.city[idx].name, Degree(idx));
-                printf("  与它相连的线路有：\n");
+                printf("    与它相连的线路有：\n");
                 ShowAdj(idx);
             }
         }
@@ -342,22 +342,22 @@ static void CityMenu(void)
         choice = ReadInt("    请选择功能编号（0-2）：", 0, 2);
         if (choice == 0) return;
         if (choice == 1) {
-            ReadString("  请输入城市名称：", name, sizeof(name));
+            ReadString("    请输入城市名称：", name, sizeof(name));
             r = AddCity(name);
-            if (r == OK) printf("  添加成功！%s 的城市编号为 %d。\n", name, G.cityNum);
+            if (r == OK) printf("    添加成功！%s 的城市编号为 %d。\n", name, G.cityNum);
             else ShowError(r);
         } else {
-            if (G.cityNum == 0) { printf("  还没有城市，无法删除。\n"); Pause(); continue; }
-            idx = ReadCity("  请输入要删除的城市（编号或名称）：");
-            if (idx < 0) printf("  没有找到该城市！\n");
+            if (G.cityNum == 0) { printf("    还没有城市，无法删除。\n"); Pause(); continue; }
+            idx = ReadCity("    请输入要删除的城市（编号或名称）：");
+            if (idx < 0) printf("    没有找到该城市！\n");
             else {
-                printf("  城市 %s 共有 %d 条线路，删除城市时这些线路会一起删除，\n", G.city[idx].name, Degree(idx));
-                printf("  其余城市的编号会自动前移。\n");
-                if (Confirm("  确定要删除吗？")) {
+                printf("    城市 %s 共有 %d 条线路，删除城市时这些线路会一起删除，\n", G.city[idx].name, Degree(idx));
+                printf("    其余城市的编号会自动前移。\n");
+                if (Confirm("    确定要删除吗？")) {
                     strcpy(name, G.city[idx].name);        /* 先把名称保存下来 */
                     r = DeleteCity(idx);
-                    printf("  删除成功！共删除 1 个城市（%s）和 %d 条线路。\n", name, r);
-                } else printf("  已取消删除。\n");
+                    printf("    删除成功！共删除 1 个城市（%s）和 %d 条线路。\n", name, r);
+                } else printf("    已取消删除。\n");
             }
         }
         Pause();
@@ -377,31 +377,31 @@ static void LineMenu(void)
         PrintUiRule();
         choice = ReadInt("    请选择功能编号（0-3）：", 0, 3);
         if (choice == 0) return;
-        if (G.cityNum < 2) { printf("  城市数不足 2 个，请先添加城市。\n"); Pause(); continue; }
-        i = ReadCity("  请输入线路一端的城市（编号或名称）：");
-        if (i < 0) { printf("  没有找到该城市！\n"); Pause(); continue; }
-        j = ReadCity("  请输入线路另一端的城市（编号或名称）：");
-        if (j < 0) { printf("  没有找到该城市！\n"); Pause(); continue; }
+        if (G.cityNum < 2) { printf("    城市数不足 2 个，请先添加城市。\n"); Pause(); continue; }
+        i = ReadCity("    请输入线路一端的城市（编号或名称）：");
+        if (i < 0) { printf("    没有找到该城市！\n"); Pause(); continue; }
+        j = ReadCity("    请输入线路另一端的城市（编号或名称）：");
+        if (j < 0) { printf("    没有找到该城市！\n"); Pause(); continue; }
         if (choice == 1) {
-            cost = ReadInt("  请输入线路造价（万元）：", 1, MAXCOST);
+            cost = ReadInt("    请输入线路造价（万元）：", 1, MAXCOST);
             r = AddLine(i, j, cost);
             if (r == OK)
-                printf("  添加成功！线路 %s -- %s，造价 %d 万元。\n",
+                printf("    添加成功！线路 %s -- %s，造价 %d 万元。\n",
                        G.city[i].name, G.city[j].name, cost);
             else ShowError(r);
         } else if (choice == 2) {
             r = DeleteLine(i, j);
-            if (r == OK) printf("  删除成功！线路 %s -- %s 已删除。\n", G.city[i].name, G.city[j].name);
+            if (r == OK) printf("    删除成功！线路 %s -- %s 已删除。\n", G.city[i].name, G.city[j].name);
             else ShowError(r);
         } else {
-            if (G.arc[i][j] == INF) printf("  这两个城市之间还没有线路，无法修改。\n");
+            if (G.arc[i][j] == INF) printf("    这两个城市之间还没有线路，无法修改。\n");
             else {
-                printf("  线路 %s -- %s 当前的造价为 %d 万元。\n",
+                printf("    线路 %s -- %s 当前的造价为 %d 万元。\n",
                        G.city[i].name, G.city[j].name, G.arc[i][j]);
-                cost = ReadInt("  请输入新的造价（万元）：", 1, MAXCOST);
+                cost = ReadInt("    请输入新的造价（万元）：", 1, MAXCOST);
                 r = ModifyLine(i, j, cost);
                 if (r == OK)
-                    printf("  修改成功！线路 %s -- %s 的造价已改为 %d 万元。\n",
+                    printf("    修改成功！线路 %s -- %s 的造价已改为 %d 万元。\n",
                            G.city[i].name, G.city[j].name, cost);
                 else ShowError(r);
             }
@@ -415,32 +415,32 @@ static void PathQuery(void)
 {
     int path[MAXV], s, t, n, cost, i, reach;
     SubTitle("连通性与路径查询");
-    if (G.cityNum == 0) { printf("  还没有城市，请先添加城市或读取数据。\n"); Pause(); return; }
-    printf("  图中共有 %d 个城市、%d 条线路、%d 个连通分量。\n\n", G.cityNum, G.lineNum, CountComponents());
-    s = ReadCity("  请输入起点城市（编号或名称）：");
-    if (s < 0) { printf("  没有找到起点城市！\n"); Pause(); return; }
-    t = ReadCity("  请输入终点城市（编号或名称）：");
-    if (t < 0) { printf("  没有找到终点城市！\n"); Pause(); return; }
-    if (s == t) printf("  起点和终点是同一个城市，请重新选择。\n");
+    if (G.cityNum == 0) { printf("    还没有城市，请先添加城市或读取数据。\n"); Pause(); return; }
+    printf("    图中共有 %d 个城市、%d 条线路、%d 个连通分量。\n\n", G.cityNum, G.lineNum, CountComponents());
+    s = ReadCity("    请输入起点城市（编号或名称）：");
+    if (s < 0) { printf("    没有找到起点城市！\n"); Pause(); return; }
+    t = ReadCity("    请输入终点城市（编号或名称）：");
+    if (t < 0) { printf("    没有找到终点城市！\n"); Pause(); return; }
+    if (s == t) printf("    起点和终点是同一个城市，请重新选择。\n");
     else {
         n = ShortestPath(s, t, path, &cost);
         if (n < 0) {
-            printf("\n  %s 与 %s 之间不连通，不存在路径。\n", G.city[s].name, G.city[t].name);
-            printf("  从 %s 出发能够到达的城市有：", G.city[s].name);
+            printf("\n    %s 与 %s 之间不连通，不存在路径。\n", G.city[s].name, G.city[t].name);
+            printf("    从 %s 出发能够到达的城市有：", G.city[s].name);
             reach = 0;
             for (i = 0; i < G.cityNum; i++)
                 if (i != s && IsConnected(s, i)) { printf("%s  ", G.city[i].name); reach++; }
             if (reach == 0) printf("（无）");
             printf("\n");
         } else {
-            printf("\n  %s 与 %s 之间连通。\n", G.city[s].name, G.city[t].name);
-            printf("  造价最低的路径为：");
+            printf("\n    %s 与 %s 之间连通。\n", G.city[s].name, G.city[t].name);
+            printf("    造价最低的路径为：");
             for (i = 0; i < n; i++) {
                 if (i > 0) printf(" -> ");
                 printf("%s", G.city[path[i]].name);
             }
             printf("\n");
-            printf("  共经过 %d 条线路，路径长度（总造价）为 %d 万元。\n", n - 1, cost);
+            printf("    共经过 %d 条线路，路径长度（总造价）为 %d 万元。\n", n - 1, cost);
         }
     }
     Pause();
@@ -461,21 +461,21 @@ static void MstMenu(void)
         PrintUiRule();
         choice = ReadInt("    请选择功能编号（0-3）：", 0, 3);
         if (choice == 0) return;
-        if (G.cityNum == 0) { printf("  还没有城市，无法求解，请先添加城市。\n"); Pause(); continue; }
+        if (G.cityNum == 0) { printf("    还没有城市，无法求解，请先添加城市。\n"); Pause(); continue; }
         if (choice == 1) {
-            ReadLine("  请输入起始城市（直接回车默认为 1 号城市）：", buf, sizeof(buf));
+            ReadLine("    请输入起始城市（直接回车默认为 1 号城市）：", buf, sizeof(buf));
             start = (buf[0] == '\0') ? 0 : FindCity(buf);
-            if (start < 0) { printf("  没有找到该城市！\n"); Pause(); continue; }
+            if (start < 0) { printf("    没有找到该城市！\n"); Pause(); continue; }
             n = Prim(tree, start);
             ShowTree("Prim 算法", tree, n);
             r = SaveResult("Prim 算法", tree, n);
-            if (r == OK) printf("  布线方案已写入文件 %s。\n", RESULT_FILE);
+            if (r == OK) printf("    布线方案已写入文件 %s。\n", RESULT_FILE);
             else ShowError(r);
         } else if (choice == 2) {
             n = Kruskal(tree);
             ShowTree("Kruskal 算法", tree, n);
             r = SaveResult("Kruskal 算法", tree, n);
-            if (r == OK) printf("  布线方案已写入文件 %s。\n", RESULT_FILE);
+            if (r == OK) printf("    布线方案已写入文件 %s。\n", RESULT_FILE);
             else ShowError(r);
         } else {
             n = Prim(tree, 0);
@@ -485,16 +485,16 @@ static void MstMenu(void)
             printf("\n");
             PrintUiTitle("两种算法对比结论");
             if (SumCost(tree, n) == SumCost(tree2, m))
-                printf("  两种算法的总造价相同，都是 %d 万元。\n", SumCost(tree, n));
+                printf("    两种算法的总造价相同，都是 %d 万元。\n", SumCost(tree, n));
             else
-                printf("  两种算法的总造价不同！\n");
+                printf("    两种算法的总造价不同！\n");
             same = (n == m);                    /* 检查 Prim 选中的每条线路是否也被 Kruskal 选中 */
             for (i = 0; same && i < n; i++) {
                 for (j = 0; j < m; j++)
                     if (tree[i].city1 == tree2[j].city1 && tree[i].city2 == tree2[j].city2) break;
                 if (j == m) same = 0;
             }
-            printf("  两种算法选中的线路%s。\n",
+            printf("    两种算法选中的线路%s。\n",
                    same ? "完全相同" : "不完全相同（造价相同的线路可以互相替换，不影响总造价）");
         }
         Pause();
@@ -524,36 +524,36 @@ static void FileMenu(void)
         choice = ReadInt("    请选择功能编号（0-4）：", 0, 4);
         if (choice == 0) return;
         if (choice == 1) {
-            if (G.cityNum == 0) printf("  当前没有数据，无需保存。\n");
+            if (G.cityNum == 0) printf("    当前没有数据，无需保存。\n");
             else {
                 r = SaveToFile(DATA_FILE);
                 if (r == OK)
-                    printf("  保存成功！%d 个城市、%d 条线路已写入文件 %s。\n",
+                    printf("    保存成功！%d 个城市、%d 条线路已写入文件 %s。\n",
                            G.cityNum, G.lineNum, DATA_FILE);
                 else ShowError(r);
             }
         } else if (choice == 2) {
-            ReadLine("  请输入文件名（直接回车为 " DATA_FILE "）：", fname, sizeof(fname));
+            ReadLine("    请输入文件名（直接回车为 " DATA_FILE "）：", fname, sizeof(fname));
             if (fname[0] == '\0') strcpy(fname, DATA_FILE);
-            if (g_changed && !Confirm("  当前数据还没有保存，读取后这些修改会丢失，要继续吗？")) { Pause(); continue; }
+            if (g_changed && !Confirm("    当前数据还没有保存，读取后这些修改会丢失，要继续吗？")) { Pause(); continue; }
             r = LoadFromFile(fname);
-            if (r == OK) printf("  读取成功！共读入 %d 个城市、%d 条线路。\n", G.cityNum, G.lineNum);
-            else if (r == ERR_NOFILE) printf("  文件 %s 不存在！\n", fname);
-            else if (r == ERR_FORMAT) printf("  文件 %s 的格式有错误，数据已恢复为读取前的状态。\n", fname);
+            if (r == OK) printf("    读取成功！共读入 %d 个城市、%d 条线路。\n", G.cityNum, G.lineNum);
+            else if (r == ERR_NOFILE) printf("    文件 %s 不存在！\n", fname);
+            else if (r == ERR_FORMAT) printf("    文件 %s 的格式有错误，数据已恢复为读取前的状态。\n", fname);
             else ShowError(r);
         } else if (choice == 3) {
             r = BackupFile();
-            if (r == OK) printf("  备份成功！当前数据已写入文件 %s。\n", BACKUP_FILE);
-            else if (r == ERR_NODATA) printf("  当前没有数据，无需备份。\n");
+            if (r == OK) printf("    备份成功！当前数据已写入文件 %s。\n", BACKUP_FILE);
+            else if (r == ERR_NODATA) printf("    当前没有数据，无需备份。\n");
             else ShowError(r);
         } else {
-            if (g_changed && !Confirm("  当前数据还没有保存，恢复后这些修改会丢失，要继续吗？")) { Pause(); continue; }
+            if (g_changed && !Confirm("    当前数据还没有保存，恢复后这些修改会丢失，要继续吗？")) { Pause(); continue; }
             r = LoadFromFile(BACKUP_FILE);
             if (r == OK)
-                printf("  恢复成功！已从文件 %s 读入 %d 个城市、%d 条线路。\n",
+                printf("    恢复成功！已从文件 %s 读入 %d 个城市、%d 条线路。\n",
                        BACKUP_FILE, G.cityNum, G.lineNum);
-            else if (r == ERR_NOFILE) printf("  备份文件 %s 不存在，请先备份！\n", BACKUP_FILE);
-            else if (r == ERR_FORMAT) printf("  备份文件 %s 的格式有错误，数据已恢复为恢复前的状态。\n", BACKUP_FILE);
+            else if (r == ERR_NOFILE) printf("    备份文件 %s 不存在，请先备份！\n", BACKUP_FILE);
+            else if (r == ERR_FORMAT) printf("    备份文件 %s 的格式有错误，数据已恢复为恢复前的状态。\n", BACKUP_FILE);
             else ShowError(r);
         }
         Pause();
@@ -566,13 +566,13 @@ static void ChangePwd(void)
     char old[32], pwd[32], pwd2[32];
     int r;
     SubTitle("修改管理员密码");
-    ReadPassword("  请输入原密码：", old, sizeof(old));
-    if (!CheckPassword(old)) { printf("  原密码不正确，不能修改！\n"); Pause(); return; }
-    ReadPassword("  请输入新密码（6~12 位的字母或数字）：", pwd, sizeof(pwd));
-    ReadPassword("  请再输入一次新密码：", pwd2, sizeof(pwd2));
-    if (strcmp(pwd, pwd2) != 0) { printf("  两次输入的新密码不一致，修改失败！\n"); Pause(); return; }
+    ReadPassword("    请输入原密码：", old, sizeof(old));
+    if (!CheckPassword(old)) { printf("    原密码不正确，不能修改！\n"); Pause(); return; }
+    ReadPassword("    请输入新密码（6~12 位的字母或数字）：", pwd, sizeof(pwd));
+    ReadPassword("    请再输入一次新密码：", pwd2, sizeof(pwd2));
+    if (strcmp(pwd, pwd2) != 0) { printf("    两次输入的新密码不一致，修改失败！\n"); Pause(); return; }
     r = ChangePassword(pwd);
-    if (r == OK) printf("  密码修改成功！下次登录请使用新密码。\n");
+    if (r == OK) printf("    密码修改成功！下次登录请使用新密码。\n");
     else ShowError(r);
     Pause();
 }
@@ -582,21 +582,21 @@ static int ExitSystem(void)
 {
     int c, r;
     if (g_changed && G.cityNum > 0) {
-        printf("\n  数据已修改但还没有保存，要保存后再退出吗？\n");
-        c = ReadInt("  1.保存并退出  2.不保存直接退出  3.不退出  请选择：", 1, 3);
+        printf("\n    数据已修改但还没有保存，要保存后再退出吗？\n");
+        c = ReadInt("    1.保存并退出  2.不保存直接退出  3.不退出  请选择：", 1, 3);
         if (c == 3) return 0;
         if (c == 1) {
             r = SaveToFile(DATA_FILE);
-            if (r == OK) printf("  数据已保存到文件 %s。\n", DATA_FILE);
+            if (r == OK) printf("    数据已保存到文件 %s。\n", DATA_FILE);
             else {
                 ShowError(r);
-                printf("  保存失败，未退出系统。\n");
+                printf("    保存失败，未退出系统。\n");
                 Pause();
                 return 0;
             }
         }
     }
-    printf("\n  感谢使用，再见！\n");
+    printf("\n    感谢使用，再见！\n");
     return 1;
 }
 
@@ -614,19 +614,19 @@ void Login(void)
     PrintUiRule();
     g_admin = 0;
     if (ReadInt("    请选择登录身份（1-2）：", 1, 2) == 2) {
-        printf("\n  你已以普通用户身份登录。\n");
+        printf("\n    你已以普通用户身份登录。\n");
         return;
     }
     for (i = 1; i <= 3; i++) {
-        ReadPassword("  请输入管理员密码：", pwd, sizeof(pwd));
+        ReadPassword("    请输入管理员密码：", pwd, sizeof(pwd));
         if (CheckPassword(pwd)) {
             g_admin = 1;
-            printf("\n  密码正确，你已以管理员身份登录。\n");
+            printf("\n    密码正确，你已以管理员身份登录。\n");
             return;
         }
-        if (i < 3) printf("  密码错误！你还有 %d 次机会。\n", 3 - i);
+        if (i < 3) printf("    密码错误！你还有 %d 次机会。\n", 3 - i);
     }
-    printf("  连续 3 次密码错误，已转为普通用户身份。\n");
+    printf("    连续 3 次密码错误，已转为普通用户身份。\n");
 }
 
 /* 主菜单：根据用户的选择调用相应模块 */

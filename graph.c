@@ -204,7 +204,7 @@ void ShowCities(void)
         PrintUiLine(row);
     }
     PrintUiRule();
-    printf("  共 %d 个城市、%d 条线路。\n", G.cityNum, G.lineNum);
+    printf("    共 %d 个城市、%d 条线路。\n", G.cityNum, G.lineNum);
 }
 
 /* 按给定的顺序显示线路表，并输出合计造价 */
@@ -214,7 +214,7 @@ void ShowLines(const Line a[], int n)
     char row[160];
 
     if (n == 0) {
-        printf("  （没有线路）\n");
+        printf("    （没有线路）\n");
         return;
     }
     sprintf(row, "  %-4s   %-20s   %-20s   %13s",
@@ -228,7 +228,7 @@ void ShowLines(const Line a[], int n)
         PrintUiLine(row);
     }
     PrintUiRule();
-    printf("  共 %d 条线路，合计造价 %d 万元。\n", n, SumCost(a, n));
+    printf("    共 %d 条线路，合计造价 %d 万元。\n", n, SumCost(a, n));
 }
 
 /* 显示与下标为 idx 的城市相连的所有线路 */

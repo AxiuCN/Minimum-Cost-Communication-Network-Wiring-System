@@ -152,15 +152,15 @@ void ShowTree(const char *algo, const Line tree[], int n)
     sprintf(title, "%s求得的布线方案", algo);
     printf("\n");
     PrintUiTitle(title);
-    if (n == 0) printf("  没有选中任何线路。\n");
+    if (n == 0) printf("    没有选中任何线路。\n");
     else ShowLines(tree, n);
     if (G.cityNum == 0)
-        printf("  结论：图中没有城市，无法求解。\n");
+        printf("    结论：图中没有城市，无法求解。\n");
     else if (n == G.cityNum - 1)
-        printf("  结论：共选中 %d 条线路，%d 个城市全部连通，总造价最低。\n", n, G.cityNum);
+        printf("    结论：共选中 %d 条线路，%d 个城市全部连通，总造价最低。\n", n, G.cityNum);
     else
-        printf("  结论：图不连通！%d 个城市分成了 %d 个连通分量，以上只是各连通分量\n"
-               "        内的最小生成森林，不能把全部城市连通。\n", G.cityNum, G.cityNum - n);
+        printf("    结论：图不连通！%d 个城市分成了 %d 个连通分量，以上只是各连通分量\n"
+               "    内的最小生成森林，不能把全部城市连通。\n", G.cityNum, G.cityNum - n);
 }
 
 /* 把布线方案写入结果文件 RESULT_FILE。先写 RESULT_FILE.tmp，检查写入、
