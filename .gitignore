@@ -33,3 +33,8 @@ admin.pwd
 *~
 .DS_Store
 Thumbs.db
+
+# Test run artifacts
+tests/_work/
+__pycache__/
+*.pyc

@@ -41,6 +41,12 @@
 ├── mst.c              快速排序、Prim、Kruskal、结果保存
 ├── path.c             DFS、Dijkstra
 ├── file.c             文件保存/读取/备份、示例数据、管理员密码
+├── tests/              独立测试工程
+│   ├── run_tests.py    一键编译并运行全部测试
+│   ├── test_core.c     核心算法回归
+│   ├── test_review.c   输入、密码、文件接口测试
+│   ├── test_review_menu.py  真实 exe 菜单测试
+│   └── README.md       测试说明
 └── docs/
     ├── 设计说明.md     课题要求对应、结构设计、算法
     └── 审核记录.md     审核结论、整改内容与测试结果
@@ -63,6 +69,16 @@ netdesign.exe
 - 已实测环境：Windows 10、Visual Studio 2026 自带的 MSVC 19.52。
 - `/execution-charset:gbk` 让程序输出保持 GBK，便于在中文 Windows 控制台中正常显示。也可以使用 `/utf-8`，但运行前要把控制台切换到 UTF-8：`chcp 65001`。
 - 上述命令已实测编译通过，`/W3` 下 0 错误、0 警告。
+
+## 测试
+
+测试工程已随仓库提供，需要 Windows、MSVC 的 `cl` 和 Python 3.8 及以上。在仓库根目录执行：
+
+```bat
+python tests/run_tests.py
+```
+
+脚本在 `tests/_work/` 中编译并运行全部测试（该目录已忽略），共 **1758 项检查**：核心回归 1562 项、审核与复审整改 196 项（输入与算法边界 62、密码 25、文件 57、真实 exe 菜单 52）。当前全部通过。详见 [tests/README.md](tests/README.md)。
 
 ## 首次运行与数据文件
 
