@@ -123,6 +123,7 @@ void CreateSample(void)
     InitGraph();
     for (i = 0; i < 9;  i++) AddCity(name[i]);
     for (i = 0; i < 13; i++) AddLine(e[i][0], e[i][1], e[i][2]);
+    g_changed = 0;               /* 示例数据是新装入的，不算未保存的修改 */
 }
 
 /* ======================= 管理员密码 ======================= */

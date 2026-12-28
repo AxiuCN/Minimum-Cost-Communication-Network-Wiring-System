@@ -39,46 +39,60 @@ void QuickSortLine(Line a[], int low, int high)
 
 /* ======================= Prim 算法 ======================= */
 
-/* Prim 算法：从顶点 start 出发构造最小生成树，选中的线路依次存入 tree[]。
-   返回选中的线路数。若返回值等于城市数减 1，说明图连通，得到的是最小生成树；
-   否则说明图不连通，得到的只是最小生成森林。 */
+/* Prim 算法：从顶点 start 出发构造最小生成树；若图不连通，则逐个分量继续，
+   得到最小生成森林，选中的线路依次存入 tree[]。
+   返回选中的线路数：连通时为城市数减 1；不连通时为城市数减连通分量数。 */
 int Prim(Line tree[], int start)
 {
-    int lowcost[MAXV];    /* lowcost[i]：候选顶点 i 到集合 U 的最短线路造价 */
-    int closest[MAXV];    /* closest[i]：上述最短线路在 U 中的那一端 */
-    int used[MAXV];       /* used[i] 为 1 表示顶点 i 已并入 U */
-    int i, j, k, min, n = 0, left;
+    int lowcost[MAXV];    /* lowcost[i]：候选顶点 i 到当前生成树的最短线路造价 */
+    int closest[MAXV];    /* closest[i]：上述最短线路在已选集合中的那一端 */
+    int used[MAXV];       /* used[i] 为 1 表示顶点 i 已并入某个连通分量 */
+    int i, j, k, min, n = 0, usedCount = 0;
+    int a, b, t;
 
-    for (i = 0; i < G.cityNum; i++) {          /* 初始化：U 中只有 start */
-        lowcost[i] = G.arc[start][i];
-        closest[i] = start;
+    if (G.cityNum <= 0 || start < 0 || start >= G.cityNum) return 0;
+    for (i = 0; i < G.cityNum; i++) {
+        lowcost[i] = INF;
+        closest[i] = -1;
         used[i] = 0;
     }
-    used[start] = 1;
 
-    while (left > 0) {                           /* 还有 left 个顶点没有并入 U */
-        min = INF;
-        k = -1;
-        for (j = 0; j < G.cityNum; j++)          /* 在 U 之外找 lowcost 最小的顶点 k */
-            if (!used[j] && lowcost[j] < min) { min = lowcost[j]; k = j; }
-        if (k == -1) {                           /* 剩余顶点与 U 之间都没有线路：图不连通 */
-            for (k = 0; k < G.cityNum; k++)      /* 从剩余顶点中任取一个，另起一个连通分量 */
-                if (!used[k]) break;
-            used[k] = 1;
-            left--;
-            continue;
-        }
-        tree[n].city1 = closest[k];              /* 选中线路 (closest[k], k) */
-        tree[n].city2 = k;
-        tree[n].cost = lowcost[k];
-        n++;
-        used[k] = 1;                             /* 把 k 并入 U */
-        left--;
-        for (j = 0; j < G.cityNum; j++)          /* 用 k 更新其余顶点的 lowcost */
-            if (!used[j] && G.arc[k][j] < lowcost[j]) {
+    k = start;                                   /* 第一个分量的根 */
+    while (usedCount < G.cityNum) {
+        used[k] = 1;
+        usedCount++;
+        for (j = 0; j < G.cityNum; j++)          /* 从新根开始初始化候选线路 */
+            if (!used[j]) {
                 lowcost[j] = G.arc[k][j];
                 closest[j] = k;
             }
+        for (;;) {                               /* 扩展当前连通分量 */
+            min = INF;
+            k = -1;
+            for (j = 0; j < G.cityNum; j++)      /* 找未选顶点中 lowcost 最小者 */
+                if (!used[j] && lowcost[j] < min) {
+                    min = lowcost[j];
+                    k = j;
+                }
+            if (k == -1) break;                  /* 当前分量不能继续扩展 */
+            a = closest[k];
+            b = k;
+            if (a > b) { t = a; a = b; b = t; }  /* 保持 city1 < city2，便于比较 */
+            tree[n].city1 = a;
+            tree[n].city2 = b;
+            tree[n].cost = lowcost[k];
+            n++;
+            used[k] = 1;
+            usedCount++;
+            for (j = 0; j < G.cityNum; j++)      /* 用 k 更新其余顶点的 lowcost */
+                if (!used[j] && G.arc[k][j] < lowcost[j]) {
+                    lowcost[j] = G.arc[k][j];
+                    closest[j] = k;
+                }
+        }
+        if (usedCount == G.cityNum) break;
+        for (k = 0; k < G.cityNum; k++)          /* 剩余顶点中任取一个作新根 */
+            if (!used[k]) break;
     }
     return n;
 }

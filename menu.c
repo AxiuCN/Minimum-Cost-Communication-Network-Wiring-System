@@ -6,7 +6,7 @@
  ************************************************************/
 #include "net.h"
 #ifdef _WIN32
-#include <conio.h>     /* getch：读密码时不在屏幕上回显 */
+#include <conio.h>     /* _getch：读密码时不在屏幕上回显 */
 #include <io.h>        /* _isatty：判断标准输入是不是键盘 */
 #endif
 
@@ -116,13 +116,13 @@ void ReadPassword(const char *prompt, char *buf, int size)
 #ifdef _WIN32
     if (_isatty(0)) {                            /* 0 是标准输入的文件号：是键盘时逐个读字符 */
         for (;;) {
-            ch = getch();
+            ch = _getch();
             if (ch == '\r' || ch == '\n') break; /* 回车：输入结束 */
             if (ch == 8) {                       /* 退格：删掉最后一个字符 */
                 if (i > 0) { i--; printf("\b \b"); fflush(stdout); }
                 continue;
             }
-            if (ch == 0 || ch == 224) { getch(); continue; }   /* 方向键等占两个字节，忽略 */
+            if (ch == 0 || ch == 224) { _getch(); continue; }   /* 方向键等占两个字节，忽略 */
             if (ch < 32 || ch > 126) continue;   /* 只接受可打印字符 */
             if (i < size - 1) { buf[i++] = (char)ch; printf("*"); fflush(stdout); }
         }
@@ -458,6 +458,7 @@ static void FileMenu(void)
             else if (r == ERR_NODATA) printf("  当前没有数据，无需备份。\n");
             else ShowError(r);
         } else {
+            if (g_changed && !Confirm("  当前数据还没有保存，恢复后这些修改会丢失，要继续吗？")) { Pause(); continue; }
             r = LoadFromFile(BACKUP_FILE);
             if (r == OK)
                 printf("  恢复成功！已从文件 %s 读入 %d 个城市、%d 条线路。\n",
@@ -497,7 +498,12 @@ static int ExitSystem(void)
         if (c == 1) {
             r = SaveToFile(DATA_FILE);
             if (r == OK) printf("  数据已保存到文件 %s。\n", DATA_FILE);
-            else ShowError(r);
+            else {
+                ShowError(r);
+                printf("  保存失败，未退出系统。\n");
+                Pause();
+                return 0;
+            }
         }
     }
     printf("\n  感谢使用，再见！\n");
