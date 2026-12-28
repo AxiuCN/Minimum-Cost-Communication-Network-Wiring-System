@@ -82,14 +82,23 @@ int SaveToFile(const char *fname)
 }
 
 /* 从文件读取下一行有效内容（跳过空行和注释行），并存入 buf。
-   文件结束时返回 NULL。 */
-static char *GetLine(FILE *fp, char *buf, int size)
+   返回 1：读到有效行；0：正常到达文件末尾；-1：行过长或读取错误。 */
+static int GetLine(FILE *fp, char *buf, int size)
 {
+    int ch;
     while (fgets(buf, size, fp) != NULL) {
+        if (strchr(buf, '\n') == NULL) {
+            ch = fgetc(fp);
+            if (ch == EOF) {
+                if (ferror(fp)) return -1;      /* 读取错误 */
+            } else if (ch != '\n') {
+                return -1;                      /* 缓冲区装不下一整行 */
+            }
+        }
         if (buf[0] == '#' || buf[0] == '\n' || buf[0] == '\r') continue;
-        return buf;
+        return 1;
     }
-    return NULL;
+    return ferror(fp) ? -1 : 0;
 }
 
 /* 把 buf 原地按空白拆成 token，最多保存 maxTok 个。
@@ -113,7 +122,7 @@ static int ReadCount(FILE *fp, const char *tag, int *value)
 {
     char buf[128];
     char *tok[4];
-    if (GetLine(fp, buf, sizeof(buf)) == NULL) return 0;
+    if (GetLine(fp, buf, sizeof(buf)) != 1) return 0;
     if (SplitTokens(buf, tok, 4) != 2) return 0;
     if (strcmp(tok[0], tag) != 0) return 0;
     return ToNumber(tok[1], value);
@@ -138,7 +147,7 @@ int LoadFromFile(const char *fname)
     InitGraph();
     if (!ReadCount(fp, "C", &n) || n < 0 || n > MAXV) goto fail;
     for (i = 0; i < n; i++) {                    /* 读入 n 个城市 */
-        if (GetLine(fp, buf, sizeof(buf)) == NULL) goto fail;
+        if (GetLine(fp, buf, sizeof(buf)) != 1) goto fail;
         nt = SplitTokens(buf, tok, 4);
         if (nt != 2) goto fail;                  /* 必须恰好是“编号 名称”两项 */
         if (!ToNumber(tok[0], &no) || no != i + 1) goto fail;
@@ -146,7 +155,7 @@ int LoadFromFile(const char *fname)
     }
     if (!ReadCount(fp, "L", &m) || m < 0 || m > MAXE) goto fail;
     for (i = 0; i < m; i++) {                    /* 读入 m 条线路 */
-        if (GetLine(fp, buf, sizeof(buf)) == NULL) goto fail;
+        if (GetLine(fp, buf, sizeof(buf)) != 1) goto fail;
         nt = SplitTokens(buf, tok, 4);
         if (nt != 3) goto fail;                  /* 必须恰好是“端点 端点 造价”三项 */
         if (!ToNumber(tok[0], &c1) || !ToNumber(tok[1], &c2) ||
@@ -154,7 +163,7 @@ int LoadFromFile(const char *fname)
         if (c1 < 1 || c1 > n || c2 < 1 || c2 > n) goto fail;   /* 城市编号越界 */
         if (AddLine(c1 - 1, c2 - 1, cost) != OK) goto fail;    /* 线路重复或造价非法 */
     }
-    if (GetLine(fp, buf, sizeof(buf)) != NULL) goto fail;      /* 末尾不允许多余数据 */
+    if (GetLine(fp, buf, sizeof(buf)) != 0) goto fail;         /* 末尾不允许多余数据 */
     fclose(fp);
     g_changed = 0;
     return OK;

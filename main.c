@@ -6,6 +6,8 @@
 
 int main(void)
 {
+    int r;
+
     printf("\n  ========================================================\n");
     printf("                通信网络最小造价布线系统\n");
     printf("  ========================================================\n");
@@ -14,12 +16,16 @@ int main(void)
     InitGraph();
     Login();
 
-    /* 尝试从数据文件读入数据；文件不存在时装入示例数据，方便第一次运行时演示 */
-    if (LoadFromFile(DATA_FILE) == OK)
+    /* 尝试从数据文件读入数据；只有文件不存在时才装入示例数据 */
+    r = LoadFromFile(DATA_FILE);
+    if (r == OK)
         printf("\n  已从数据文件 %s 读入 %d 个城市、%d 条线路。\n", DATA_FILE, G.cityNum, G.lineNum);
-    else {
+    else if (r == ERR_NOFILE) {
         CreateSample();
         printf("\n  没有找到数据文件 %s，已装入示例数据（福建省 9 个城市、13 条线路）。\n", DATA_FILE);
+    } else {
+        printf("\n  数据文件 %s 存在，但内容格式错误或无法读取。\n", DATA_FILE);
+        printf("  未装入示例数据，当前图为空。请检查并修复该文件后重新运行。\n");
     }
     Pause();
     MainMenu();
