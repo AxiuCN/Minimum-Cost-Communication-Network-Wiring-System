@@ -183,29 +183,27 @@ int Degree(int idx)
     return d;
 }
 
-/* 画一条由 n 个减号组成的分隔线 */
-static void PrintRule(int n)
-{
-    putchar(' ');
-    while (n-- > 0) putchar('-');
-    putchar('\n');
-}
-
 /* 显示城市表 */
 void ShowCities(void)
 {
     int i;
-    printf("\n 当前的城市信息如下：\n");
-    if (G.cityNum == 0) { printf("  （还没有城市，请先添加城市或读取数据文件）\n"); return; }
-    PrintRule(42);
-    printf("  编号         城市名称            线路数\n");
-    PrintRule(42);
-    for (i = 0; i < G.cityNum; i++) {
-        printf("  %3d          ", G.city[i].no);
-        PrintPad(G.city[i].name, W_NAME);
-        printf("      %3d\n", Degree(i));
+    char row[160];
+
+    printf("\n");
+    PrintUiTitle("城市信息");
+    if (G.cityNum == 0) {
+        printf("    （还没有城市，请先添加城市或读取数据文件）\n");
+        return;
     }
-    PrintRule(42);
+    sprintf(row, "  %-4s      %-44s      %6s", "编号", "城市名称", "线路数");
+    PrintUiLine(row);
+    PrintUiRule();
+    for (i = 0; i < G.cityNum; i++) {
+        sprintf(row, "  %-4d      %-44s      %6d",
+                G.city[i].no, G.city[i].name, Degree(i));
+        PrintUiLine(row);
+    }
+    PrintUiRule();
     printf("  共 %d 个城市、%d 条线路。\n", G.cityNum, G.lineNum);
 }
 
@@ -213,20 +211,23 @@ void ShowCities(void)
 void ShowLines(const Line a[], int n)
 {
     int i;
+    char row[160];
+
     if (n == 0) {
         printf("  （没有线路）\n");
         return;
     }
-    PrintRule(56);
-    printf("  序号      起点            终点            造价(万元)\n");
-    PrintRule(56);
+    sprintf(row, "  %-4s   %-20s   %-20s   %13s",
+            "序号", "起点", "终点", "造价(万元)");
+    PrintUiLine(row);
+    PrintUiRule();
     for (i = 0; i < n; i++) {
-        printf("  %3d       ", i + 1);
-        PrintPad(G.city[a[i].city1].name, W_NAME);
-        PrintPad(G.city[a[i].city2].name, W_NAME);
-        printf("%12d\n", a[i].cost);
+        sprintf(row, "  %-4d   %-20s   %-20s   %13d", i + 1,
+                G.city[a[i].city1].name, G.city[a[i].city2].name,
+                a[i].cost);
+        PrintUiLine(row);
     }
-    PrintRule(56);
+    PrintUiRule();
     printf("  共 %d 条线路，合计造价 %d 万元。\n", n, SumCost(a, n));
 }
 
@@ -236,7 +237,7 @@ void ShowAdj(int idx)
     int j, count = 0;
     for (j = 0; j < G.cityNum; j++) {
         if (G.arc[idx][j] != INF) {
-            printf("    %s <--> %s    造价 %d 万元\n",
+            printf("    %-16s <--> %-16s  造价 %d 万元\n",
                    G.city[idx].name, G.city[j].name, G.arc[idx][j]);
             count++;
         }

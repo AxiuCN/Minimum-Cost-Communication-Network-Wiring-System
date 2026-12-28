@@ -49,7 +49,7 @@ def run_case(name, input_text, setup=None):
 rc, out, err, cwd = run_case("normal_denied", "2\n\n6\n\n0\n")
 check(rc == 0, "normal_denied: exit 0")
 check("权限不足！该功能只有管理员才能使用。" in out, "normal_denied: permission denied")
-check("********** 数据文件管理 **********" not in out,
+check("从文件读取数据" not in out,
       "normal_denied: file menu not displayed")
 check("感谢使用，再见" in out, "normal_denied: main menu can still exit")
 for fn in ("admin.pwd", "network.txt", "network_bak.txt", "result.txt"):

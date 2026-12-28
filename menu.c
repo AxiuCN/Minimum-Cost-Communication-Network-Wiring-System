@@ -158,7 +158,7 @@ int Confirm(const char *prompt)
 void Pause(void)
 {
     char buf[8];
-    ReadLine("\n  按回车键返回...", buf, sizeof(buf));
+    ReadLine("\n    按回车键继续...", buf, sizeof(buf));
     printf("\n");
 }
 
@@ -188,13 +188,74 @@ void ShowError(int code)
     }
 }
 
+/* ======================= 界面绘制工具 ======================= */
+
+/* 输出面板横线：宽度为 UI_WIDTH 列，整体向右缩进 4 列 */
+void PrintUiRule(void)
+{
+    int i;
+    printf("    +");
+    for (i = 0; i < UI_WIDTH - 2; i++) putchar('-');
+    printf("+\n");
+}
+
+/* 输出面板内居中的一行 */
+static void PrintUiCenter(const char *text)
+{
+    int i, len = (int)strlen(text);
+    int left = (UI_WIDTH - 2 - len) / 2;
+    printf("    |");
+    for (i = 0; i < left; i++) putchar(' ');
+    printf("%s", text);
+    for (i = left + len; i < UI_WIDTH - 2; i++) putchar(' ');
+    printf("|\n");
+}
+
+/* 输出带居中标题的面板头 */
+void PrintUiTitle(const char *title)
+{
+    PrintUiRule();
+    PrintUiCenter(title);
+    PrintUiRule();
+}
+
+/* 输出面板内左对齐的一行 */
+void PrintUiLine(const char *text)
+{
+    int i, len = (int)strlen(text);
+    printf("    | %s", text);
+    for (i = len; i < UI_WIDTH - 3; i++) putchar(' ');
+    printf("|\n");
+}
+
+/* 输出面板内左右两端对齐的一行 */
+void PrintUiPair(const char *left, const char *right)
+{
+    int i, len = (int)strlen(left) + (int)strlen(right);
+    printf("    | %s", left);
+    for (i = len; i < UI_WIDTH - 4; i++) putchar(' ');
+    printf("%s |\n", right);
+}
+
+/* 启动时的程序横幅 */
+void ShowStartupBanner(void)
+{
+    printf("\n");
+    PrintUiRule();
+    PrintUiCenter("通信网络最小造价布线系统");
+    PrintUiCenter("《数据结构与算法》课程设计");
+    PrintUiRule();
+    printf("\n");
+}
+
 /* ======================= 各功能菜单 ======================= */
 
-/* 清屏并显示子菜单的标题 */
+/* 清屏并显示子菜单的居中标题栏 */
 static void SubTitle(const char *title)
 {
     ClearScreen();
-    printf("\n  ********** %s **********\n\n", title);
+    printf("\n");
+    PrintUiTitle(title);
 }
 
 /* 检查当前用户是不是管理员，不是则提示并返回 0 */
@@ -217,10 +278,11 @@ static void ReverseLines(Line a[], int n)
 /* 显示当前的身份和数据情况 */
 static void PrintStatus(void)
 {
-    printf("  当前身份：%s", g_admin ? "管理员" : "普通用户");
-    printf("          数据：%d 个城市、%d 条线路", G.cityNum, G.lineNum);
-    if (g_changed) printf("（有未保存的修改）");
-    printf("\n");
+    char line[160];
+    sprintf(line, "  当前身份：%s  数据：%d 个城市、%d 条线路%s",
+            g_admin ? "管理员" : "普通用户", G.cityNum, G.lineNum,
+            g_changed ? "（有未保存的修改）" : "");
+    PrintUiLine(line);
 }
 
 /* 1. 信息浏览与查找 */
@@ -229,16 +291,18 @@ static void BrowseMenu(void)
     /* choice 为 2、3、4 时对应的排列方式说明 */
     static const char *order[3] = { "按录入顺序", "按造价从小到大", "按造价从大到小" };
     Line a[MAXE];
+    char title[120];
     int choice, i, idx;
     for (;;) {
         SubTitle("信息浏览与查找");
-        printf("  1. 显示城市信息\n");
-        printf("  2. 显示线路信息（按录入顺序）\n");
-        printf("  3. 显示线路信息（按造价从小到大）\n");
-        printf("  4. 显示线路信息（按造价从大到小）\n");
-        printf("  5. 查找城市\n");
-        printf("  0. 返回主菜单\n");
-        choice = ReadInt("  请选择(0-5)：", 0, 5);
+        PrintUiLine("  1. 显示城市信息");
+        PrintUiLine("  2. 显示线路信息（按录入顺序）");
+        PrintUiLine("  3. 显示线路信息（按造价从小到大）");
+        PrintUiLine("  4. 显示线路信息（按造价从大到小）");
+        PrintUiLine("  5. 查找城市");
+        PrintUiLine("  0. 返回主菜单");
+        PrintUiRule();
+        choice = ReadInt("    请选择功能编号（0-5）：", 0, 5);
         if (choice == 0) return;
         if (choice == 1) {
             ShowCities();
@@ -246,7 +310,9 @@ static void BrowseMenu(void)
             for (i = 0; i < G.lineNum; i++) a[i] = G.line[i];   /* 复制一份，排序不影响原数据 */
             if (choice >= 3) QuickSortLine(a, 0, G.lineNum - 1);
             if (choice == 4) ReverseLines(a, G.lineNum);
-            printf("\n  线路信息（%s）：\n", order[choice - 2]);
+            sprintf(title, "线路信息（%s）", order[choice - 2]);
+            printf("\n");
+            PrintUiTitle(title);
             ShowLines(a, G.lineNum);
         } else {
             idx = ReadCity("  请输入要查找的城市（编号或名称）：");
@@ -269,10 +335,11 @@ static void CityMenu(void)
     int choice, idx, r;
     for (;;) {
         SubTitle("城市管理");
-        printf("  1. 添加城市\n");
-        printf("  2. 删除城市\n");
-        printf("  0. 返回主菜单\n");
-        choice = ReadInt("  请选择(0-2)：", 0, 2);
+        PrintUiLine("  1. 添加城市");
+        PrintUiLine("  2. 删除城市");
+        PrintUiLine("  0. 返回主菜单");
+        PrintUiRule();
+        choice = ReadInt("    请选择功能编号（0-2）：", 0, 2);
         if (choice == 0) return;
         if (choice == 1) {
             ReadString("  请输入城市名称：", name, sizeof(name));
@@ -303,11 +370,12 @@ static void LineMenu(void)
     int choice, i, j, cost, r;
     for (;;) {
         SubTitle("线路管理");
-        printf("  1. 添加线路\n");
-        printf("  2. 删除线路\n");
-        printf("  3. 修改线路造价\n");
-        printf("  0. 返回主菜单\n");
-        choice = ReadInt("  请选择(0-3)：", 0, 3);
+        PrintUiLine("  1. 添加线路");
+        PrintUiLine("  2. 删除线路");
+        PrintUiLine("  3. 修改线路造价");
+        PrintUiLine("  0. 返回主菜单");
+        PrintUiRule();
+        choice = ReadInt("    请选择功能编号（0-3）：", 0, 3);
         if (choice == 0) return;
         if (G.cityNum < 2) { printf("  城市数不足 2 个，请先添加城市。\n"); Pause(); continue; }
         i = ReadCity("  请输入线路一端的城市（编号或名称）：");
@@ -386,11 +454,12 @@ static void MstMenu(void)
     int choice, start, n, m, i, j, same, r;
     for (;;) {
         SubTitle("最小生成树（布线方案）");
-        printf("  1. Prim 算法求最小生成树\n");
-        printf("  2. Kruskal 算法求最小生成树\n");
-        printf("  3. 两种算法的结果对比\n");
-        printf("  0. 返回主菜单\n");
-        choice = ReadInt("  请选择(0-3)：", 0, 3);
+        PrintUiLine("  1. Prim 算法求最小生成树");
+        PrintUiLine("  2. Kruskal 算法求最小生成树");
+        PrintUiLine("  3. 两种算法的结果对比");
+        PrintUiLine("  0. 返回主菜单");
+        PrintUiRule();
+        choice = ReadInt("    请选择功能编号（0-3）：", 0, 3);
         if (choice == 0) return;
         if (G.cityNum == 0) { printf("  还没有城市，无法求解，请先添加城市。\n"); Pause(); continue; }
         if (choice == 1) {
@@ -413,7 +482,8 @@ static void MstMenu(void)
             m = Kruskal(tree2);
             ShowTree("Prim 算法", tree, n);
             ShowTree("Kruskal 算法", tree2, m);
-            printf("\n  ********** 对比结论 **********\n");
+            printf("\n");
+            PrintUiTitle("两种算法对比结论");
             if (SumCost(tree, n) == SumCost(tree2, m))
                 printf("  两种算法的总造价相同，都是 %d 万元。\n", SumCost(tree, n));
             else
@@ -435,16 +505,23 @@ static void MstMenu(void)
 static void FileMenu(void)
 {
     char fname[64];
+    char info[160];
     int choice, r;
     for (;;) {
         SubTitle("数据文件管理");
-        printf("  当前数据：%d 个城市、%d 条线路 %s\n\n", G.cityNum, G.lineNum, g_changed ? "（有未保存的修改）" : "");
-        printf("  1. 保存数据到文件 %s\n", DATA_FILE);
-        printf("  2. 从文件读取数据\n");
-        printf("  3. 备份数据到文件 %s\n", BACKUP_FILE);
-        printf("  4. 从备份文件恢复数据\n");
-        printf("  0. 返回主菜单\n");
-        choice = ReadInt("  请选择(0-4)：", 0, 4);
+        sprintf(info, "  当前数据：%d 个城市、%d 条线路 %s", G.cityNum, G.lineNum,
+                g_changed ? "（有未保存的修改）" : "");
+        PrintUiLine(info);
+        PrintUiRule();
+        sprintf(info, "  1. 保存数据到文件 %s", DATA_FILE);
+        PrintUiLine(info);
+        PrintUiLine("  2. 从文件读取数据");
+        sprintf(info, "  3. 备份数据到文件 %s", BACKUP_FILE);
+        PrintUiLine(info);
+        PrintUiLine("  4. 从备份文件恢复数据");
+        PrintUiLine("  0. 返回主菜单");
+        PrintUiRule();
+        choice = ReadInt("    请选择功能编号（0-4）：", 0, 4);
         if (choice == 0) return;
         if (choice == 1) {
             if (G.cityNum == 0) printf("  当前没有数据，无需保存。\n");
@@ -530,11 +607,13 @@ void Login(void)
 {
     char pwd[32];
     int i;
-    printf("\n  请选择登录身份：\n");
-    printf("    1. 管理员（可以进行城市、线路的增删改）\n");
-    printf("    2. 普通用户（只能浏览、查询和求解）\n");
+    printf("\n");
+    PrintUiTitle("用户登录");
+    PrintUiLine("  1. 管理员（可以进行城市、线路的增删改）");
+    PrintUiLine("  2. 普通用户（只能浏览、查询和求解）");
+    PrintUiRule();
     g_admin = 0;
-    if (ReadInt("  请选择(1-2)：", 1, 2) == 2) {
+    if (ReadInt("    请选择登录身份（1-2）：", 1, 2) == 2) {
         printf("\n  你已以普通用户身份登录。\n");
         return;
     }
@@ -556,21 +635,20 @@ void MainMenu(void)
     int choice;
     for (;;) {
         ClearScreen();
-        printf("\n  ========================================================\n");
-        printf("                通信网络最小造价布线系统\n");
-        printf("  ========================================================\n");
+        printf("\n");
+        PrintUiTitle("通信网络最小造价布线系统");
         PrintStatus();
-        printf("  --------------------------------------------------------\n");
-        printf("    1. 信息浏览与查找\n");
-        PrintPad("    2. 城市管理（添加、删除）", 38);            printf("  [管理员]\n");
-        PrintPad("    3. 线路管理（添加、删除、修改造价）", 38); printf("  [管理员]\n");
-        printf("    4. 连通性与路径查询\n");
-        printf("    5. 最小生成树（布线方案）\n");
-        PrintPad("    6. 数据文件管理（保存、读取、备份）", 38); printf("  [管理员]\n");
-        PrintPad("    7. 修改管理员密码", 38);                  printf("  [管理员]\n");
-        printf("    0. 退出系统\n");
-        printf("  --------------------------------------------------------\n");
-        choice = ReadInt("  请选择(0-7)：", 0, 7);
+        PrintUiRule();
+        PrintUiLine("  1. 信息浏览与查找");
+        PrintUiPair("  2. 城市管理（添加、删除）", "[管理员]");
+        PrintUiPair("  3. 线路管理（添加、删除、修改造价）", "[管理员]");
+        PrintUiLine("  4. 连通性与路径查询");
+        PrintUiLine("  5. 最小生成树（布线方案）");
+        PrintUiPair("  6. 数据文件管理（保存、读取、备份）", "[管理员]");
+        PrintUiPair("  7. 修改管理员密码", "[管理员]");
+        PrintUiLine("  0. 退出系统");
+        PrintUiRule();
+        choice = ReadInt("    请选择功能编号（0-7）：", 0, 7);
         switch (choice) {
         case 1: BrowseMenu(); break;
         case 2: if (NeedAdmin()) CityMenu(); break;

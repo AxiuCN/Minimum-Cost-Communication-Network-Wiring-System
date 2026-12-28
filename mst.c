@@ -147,7 +147,11 @@ int SumCost(const Line a[], int n)
 /* 输出由 algo 算法求得的布线方案，并给出图是否连通的结论 */
 void ShowTree(const char *algo, const Line tree[], int n)
 {
-    printf("\n ********** %s求得的布线方案 **********\n", algo);
+    char title[80];
+
+    sprintf(title, "%s求得的布线方案", algo);
+    printf("\n");
+    PrintUiTitle(title);
     if (n == 0) printf("  没有选中任何线路。\n");
     else ShowLines(tree, n);
     if (G.cityNum == 0)

@@ -29,6 +29,7 @@
 #define RESULT_FILE "result.txt"       /* 布线结果文件 */
 #define PWD_FILE    "admin.pwd"        /* 管理员密码文件 */
 #define DEFAULT_PWD "123456"           /* 首次运行时的默认密码 */
+#define UI_WIDTH    72                 /* 界面面板总宽度（列） */
 
 /* ---------------- 操作结果代码 ----------------
  * 数据层的函数不直接打印提示信息，而是返回下面的代码，
@@ -102,6 +103,11 @@ void  ShowError(int code);               /* 根据结果代码输出错误提示
 /* ---------------- menu.c  菜单 ---------------- */
 void  Login(void);       /* 登录 */
 void  MainMenu(void);    /* 主菜单 */
+void  PrintUiRule(void);                                  /* 输出面板横线 */
+void  PrintUiTitle(const char *title);                    /* 输出带居中标题的面板头 */
+void  PrintUiLine(const char *text);                      /* 输出面板内左对齐一行 */
+void  PrintUiPair(const char *left, const char *right);   /* 输出左右对齐一行 */
+void  ShowStartupBanner(void);                            /* 输出启动横幅 */
 
 /* ---------------- graph.c  图的基本操作 ---------------- */
 void  InitGraph(void);                           /* 初始化（清空）图 */
