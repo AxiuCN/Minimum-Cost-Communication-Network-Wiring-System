@@ -170,7 +170,7 @@ int SaveResult(const char *algo, const Line tree[], int n)
     strcpy(tmp, RESULT_FILE);
     strcat(tmp, ".tmp");
     fp = fopen(tmp, "w");
-    if (fp == NULL) return ERR_NOFILE;
+    if (fp == NULL) return ERR_WRITE;
     if (fprintf(fp, "# 布线结果文件（由通信网络最小造价布线系统生成）\n") < 0) ok = 0;
     if (ok && fprintf(fp, "算法：%s\n", algo) < 0) ok = 0;
     if (ok && fprintf(fp, "城市数：%d  线路数：%d\n",

@@ -43,19 +43,19 @@ int CommitTempFile(const char *tmpName, const char *targetName)
 }
 
 /* 把图 G 的内容写入文件 fname。先写 fname.tmp，全部写入并刷新成功后
-   再替换原文件；成功返回 OK，无法建立临时文件返回 ERR_NOFILE，
-   写入、刷新、关闭或替换失败返回 ERR_WRITE。 */
+   再替换原文件；成功返回 OK，建立临时文件、写入、刷新、关闭或替换
+   失败均返回 ERR_WRITE。 */
 static int WriteDataFile(const char *fname)
 {
     char tmp[160];
     FILE *fp;
     int i, ok = 1;
 
-    if (strlen(fname) + strlen(TMP_SUFFIX) >= sizeof(tmp)) return ERR_NOFILE;
+    if (strlen(fname) + strlen(TMP_SUFFIX) >= sizeof(tmp)) return ERR_WRITE;
     strcpy(tmp, fname);
     strcat(tmp, TMP_SUFFIX);
     fp = fopen(tmp, "w");
-    if (fp == NULL) return ERR_NOFILE;
+    if (fp == NULL) return ERR_WRITE;
     if (fprintf(fp, "# 通信网络数据文件：C 行为城市数，L 行为线路数\n") < 0) ok = 0;
     if (ok && fprintf(fp, "C %d\n", G.cityNum) < 0) ok = 0;
     for (i = 0; ok && i < G.cityNum; i++)

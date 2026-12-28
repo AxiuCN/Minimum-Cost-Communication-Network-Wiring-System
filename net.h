@@ -44,7 +44,7 @@
 #define ERR_SAME     8   /* 一条线路的两个城市相同 */
 #define ERR_EXIST    9   /* 该线路已存在 */
 #define ERR_NOLINE   10  /* 该线路不存在 */
-#define ERR_NOFILE   11  /* 文件不存在或无法打开 */
+#define ERR_NOFILE   11  /* 文件不存在 */
 #define ERR_FORMAT   12  /* 文件内容格式错误 */
 #define ERR_PWD      13  /* 密码不合法 */
 #define ERR_NODATA   14  /* 当前没有数据 */

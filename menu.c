@@ -178,7 +178,7 @@ void ShowError(int code)
     case ERR_SAME:   printf("  一条线路的两个城市不能相同！\n"); break;
     case ERR_EXIST:  printf("  这两个城市之间已经有线路了！要调整造价请使用“修改线路造价”。\n"); break;
     case ERR_NOLINE: printf("  这两个城市之间没有线路！\n"); break;
-    case ERR_NOFILE: printf("  文件不存在或无法打开！\n"); break;
+    case ERR_NOFILE: printf("  文件不存在！\n"); break;
     case ERR_FORMAT: printf("  文件内容格式错误！\n"); break;
     case ERR_PWD:    printf("  密码不合法！必须是 6~12 位的字母或数字。\n"); break;
     case ERR_NODATA: printf("  当前没有数据！\n"); break;
@@ -461,7 +461,7 @@ static void FileMenu(void)
             if (g_changed && !Confirm("  当前数据还没有保存，读取后这些修改会丢失，要继续吗？")) { Pause(); continue; }
             r = LoadFromFile(fname);
             if (r == OK) printf("  读取成功！共读入 %d 个城市、%d 条线路。\n", G.cityNum, G.lineNum);
-            else if (r == ERR_NOFILE) printf("  文件 %s 不存在或无法打开！\n", fname);
+            else if (r == ERR_NOFILE) printf("  文件 %s 不存在！\n", fname);
             else if (r == ERR_FORMAT) printf("  文件 %s 的格式有错误，数据已恢复为读取前的状态。\n", fname);
             else ShowError(r);
         } else if (choice == 3) {
