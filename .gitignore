@@ -1,0 +1,35 @@
+# MSVC / Visual Studio build outputs
+*.exe
+*.obj
+*.o
+*.pdb
+*.ilk
+*.idb
+*.exp
+*.lib
+*.dll
+*.res
+*.tlog
+*.log
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+.vs/
+Debug/
+Release/
+x64/
+Win32/
+
+# Runtime data and local credentials
+network.txt
+network_bak.txt
+result.txt
+admin.pwd
+
+# Local / OS junk
+*.tmp
+*.bak
+*~
+.DS_Store
+Thumbs.db
