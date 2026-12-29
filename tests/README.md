@@ -1,43 +1,35 @@
-# 测试说明
+# 测试套件清单
 
-本目录是课程设计的开发验证工程，不属于程序源码，也不计入提交的源码行数。
+> 本文件只维护测试套件、覆盖范围和检查数。运行命令、环境、测试分层和新增测试规范见 [docs/测试.md](../docs/测试.md)；实际结果与未结项见 [docs/待办-审核跟踪.md](../docs/待办-审核跟踪.md)。数据结构与实现背景见 [docs/架构.md](../docs/架构.md)。
 
-## 一键运行
+## 套件
 
-环境：Windows、MSVC 的 `cl`（PATH 中可用）、Python 3.8 及以上。源码为 UTF-8 无 BOM，编译时由脚本传入 `/source-charset:utf-8 /execution-charset:gbk`。
+| 文件 | 模式 | 覆盖范围 | 检查数 |
+|---|---|---|---:|
+| `test_core.c` | 无参数 | Prim/Kruskal 最小生成森林、内置样例全部起点、多分量图、无边图、边方向归一化、300 组随机图 | 1562 |
+| `test_review.c` | `misc` | 城市名称空白字符、城市/线路数量边界、删除城市后的矩阵与边集一致性、Dijkstra 正常/同城/不可达/等价最短路、`ReadLine` 长度边界 | 62 |
+| `test_review.c` | `password` | 密码初始化、损坏/不可读/格式错误时拒绝认证、含 `Z` 密码、保存失败 | 25 |
+| `test_review.c` | `files` | 严格格式、超长行、缺失/无法打开/格式错误分类、回滚、保存结果和临时文件替换失败保护 | 57 |
+| `test_review_menu.py` | — | 启动真实 `netdesign.exe`，用标准输入驱动菜单，检查权限、损坏文件启动、保存/恢复、`ERR_OPEN`/`ERR_WRITE` 提示 | 52 |
+| **合计** | | 核心回归 1562 + 健壮性与菜单补充 196 | **1758** |
 
-在仓库根目录或任意目录执行：
+当前全部通过，编译 0 警告、0 错误。这里的 1758 是 `run_tests.py` 中 `EXPECTED` 的核验依据；增加或减少检查项时，必须同步修改本表和 `EXPECTED`，否则一键测试会报“检查数不符”。
 
-```bat
-python tests/run_tests.py
-```
+## 运行器与辅助文件
 
-脚本会先清空并重建 `tests/_work/`，在其中编译程序、执行全部测试，日志写入 `tests/_work/logs/`。`tests/_work/` 已被 `.gitignore` 忽略。全部通过时退出码为 0。
+| 文件 | 作用 |
+|---|---|
+| `run_tests.py` | 清空并重建 `tests/_work/`，编译主程序和两个 C 测试程序，运行五种模式并核对检查数 |
+| `test_core.c` | 直接链接生产函数的 C 核心回归 |
+| `test_review.c` | 直接链接生产函数的健壮性回归，按 `misc`、`password`、`files` 分模式 |
+| `test_review_menu.py` | 用 Python `subprocess` 驱动真实 exe 的菜单测试 |
 
-已在 Windows 10、Visual Studio 2026 自带的 MSVC 19.52、Python 3.12 上实测通过。
+日志写入 `tests/_work/logs/`，运行产物写入 `tests/_work/build/`，两者都在 `.gitignore` 覆盖范围内。`test_review.c` 的文件名保留了历史叫法，覆盖的是健壮性回归。
 
-## 测试组成
+## 维护约定
 
-| 文件 | 测试内容 | 检查数 |
-|---|---|---:|
-| `test_core.c` | Prim/Kruskal 最小生成森林、内置样例全部起点、多分量图、无边图、边方向、300 组随机图与数据结构不变量 | 1562 |
-| `test_review.c`（`misc`） | 城市名称空白字符、城市/线路数量边界、删除城市后的矩阵与边集一致性、Dijkstra 正常/同城/不可达/等价最短路、`ReadLine` 长度边界 | 62 |
-| `test_review.c`（`password`） | 密码初始化、损坏/不可读/格式错误时拒绝认证、含 `Z` 密码、保存失败 | 25 |
-| `test_review.c`（`files`） | 严格格式、超长行、缺失/无法打开/格式错误分类、回滚、保存和结果文件失败保护 | 57 |
-| `test_review_menu.py` | 启动真实 `netdesign.exe`，用标准输入驱动菜单，检查权限、损坏文件启动、保存/恢复、`ERR_OPEN`/`ERR_WRITE` 提示 | 52 |
-
-合计 **1758 项检查**（核心回归 1562 + 审核与复审整改 196）。最近一次运行结果全部通过，编译 0 警告、0 错误。
-
-## 分层原因
-
-- `test_core.c`、`test_review.c` 是 C 测试驱动，直接链接 `graph.c`、`mst.c`、`path.c`、`file.c`、`menu.c`，可以检查函数返回值、`Graph` 状态、`g_changed`、文件内容等内部状态。
-- `test_review_menu.py` 用 Python 的 `subprocess` 启动真实 `netdesign.exe`，验证菜单交互、权限与启动流程。
-- `run_tests.py` 统一负责调用 `cl`、运行两类测试、核对检查数量并返回退出码。
-
-单独运行菜单测试的方式：
-
-```bat
-python tests/test_review_menu.py --exe tests/_work/build/netdesign.exe --work-dir tests/_work/run_menu
-```
-
-需要先由 `run_tests.py` 编译出 `netdesign.exe`。C 测试驱动由 `run_tests.py` 自动编译，不需要手工运行。
+- 测试只负责验证生产代码，不复制一套简化实现。
+- 临时文件和输出只允许落在 `tests/_work/` 或由运行器指定的临时目录，不读写仓库根的运行时文件。
+- 新增检查必须能失败；检查数变化时同步本表与 `EXPECTED`。
+- 如果测试暴露行为或接口变化，需要同步对应模块文档、[架构.md](../docs/架构.md) 和 [待办-审核跟踪.md](../docs/待办-审核跟踪.md)。
+- 人工演示留下、自动测试尚未逐屏覆盖的场景记在待办跟踪中，不把“自动通过”写成“所有人工流程已走查”。
