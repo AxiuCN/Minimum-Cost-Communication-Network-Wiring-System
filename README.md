@@ -106,6 +106,10 @@ python tests/run_tests.py
     └── 测试.md                测试运行与维护规范
 ```
 
+## 项目地址
+
+GitHub：[AxiuCN/Minimum-Cost-Communication-Network-Wiring-System](https://github.com/AxiuCN/Minimum-Cost-Communication-Network-Wiring-System)
+
 ## 许可证
 
 本项目使用 MIT 许可证，详见 [LICENSE](LICENSE)。
